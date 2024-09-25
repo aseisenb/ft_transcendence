@@ -1,0 +1,12 @@
+How It Works
+Code Generation and Sending:
+
+When a UserProfile is created, a Code object is automatically created due to the signal in signals.py.
+The Code object’s save method generates a new random 5-digit code.
+Email Sending:
+
+When the verify_view is accessed for the first time (not a POST request), the verification code is sent to the user’s email. This is handled by the send_email function (assumed to be implemented in back/send_email.py).
+Code Verification:
+
+The user enters the code they received in the form. The view compares this code with the one stored in the Code object.
+If the codes match, the user is logged in and redirected to the home page
