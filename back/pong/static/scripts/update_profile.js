@@ -1,4 +1,4 @@
-// Script to manage the profile update
+// Function to retrieve the value of a specified cookie by name.
 
 function getCookie(name) {
     let cookieValue = null;
@@ -15,7 +15,11 @@ function getCookie(name) {
     return cookieValue;
 }
 
-
+// Update profile script
+// This script handles the form submission for updating the user profile. 
+// It prevents the default form submission, gathers the form data, and sends
+// it via a POST request to the server. Upon receiving a successful response,
+// it updates the displayed username and avatar in the UI, and hides the modal.
 document.getElementById('updateProfileForm').addEventListener('submit', function(event) {
     event.preventDefault();
 

@@ -8,12 +8,7 @@ from .game.TournamentOnline import PongOnlineTournament
 from .game.PongLocal import PongLocal
 from .game.PongOnline import PongOnline
 
-# urlpatterns list defines all the URLs routes for Django application
-# This list tells Django how to route different URLs to specific views (functions or classes that handle the logic for each URL)
-# path() and re_path() funstions are the standard ways to define URL patterns in Django
-# ex: function path() maps the root URL ('') to the home view in views.py. 
-# It tells Django that when a user visits the main page of the website, it should call the home function to generate the response.
-# The home function will render the home.html template and display it to the user.
+
 urlpatterns = [
 	path('', views.home, name='home'),
 	path('update_profile', views.update_profile, name='test'),

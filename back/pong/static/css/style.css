@@ -25,14 +25,15 @@ font-family: 'Bungee', sans-serif;
 	position: absolute;
 	box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.5);
 } */
-/* Style pour rendre les dropdown menus de la navbar plus lisibles*/
+
+/* Dropdown menu */
 
 .dropdown-menu .dropdown-item:hover {
   color: #000 !important;
   background-color: rgba(255, 255, 255, 0.5) !important;
 }
 
-/* Style pour custom la taille des boutons de friend requests */
+/* Button for friend request */
 
 .buttonfriends {
     height: 30px;
@@ -44,14 +45,14 @@ font-family: 'Bungee', sans-serif;
     width: 40px;
 }
 
-/* Style pour les deux blocs game/friends */
+/* Block game/friends */
 
 .colSize {
   height: 480px;
   min-width: 300px;
 }
 
-/* Animation pour les trois points d attente */
+/* Animation for three dots */
 .dot {
 	width: 10px;
 	height: 10px;
@@ -81,7 +82,7 @@ font-family: 'Bungee', sans-serif;
 	}
   }
   
-  /* Style pour les popovers */
+  /* Style for ppovers */
 
   .popover {
     max-width: 300px;
@@ -109,7 +110,7 @@ font-family: 'Bungee', sans-serif;
 
   }
 
-  /* Animation pour les messages */
+  /* Animation for messages */
 
   @keyframes slideIn {
     0% {
@@ -132,7 +133,3 @@ font-family: 'Bungee', sans-serif;
           opacity: 0;
       }
   }
-
-  /* Style pour le chrono */
-
- 

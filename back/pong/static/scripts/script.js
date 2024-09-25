@@ -1,71 +1,71 @@
 // script pour la balle de la page log in
 
-// const ball = document.getElementById('ball');
-// let angle = 90;
-// let speedX = 2;
-// let speedY = 2;
-// let posX = window.innerWidth / 2;
-// let posY = window.innerWidth / 2;
+const ball = document.getElementById('ball');
+let angle = 90;
+let speedX = 2;
+let speedY = 2;
+let posX = window.innerWidth / 2;
+let posY = window.innerWidth / 2;
 
-// function updateBackground() {
-//     // document.body.style.background = `linear-gradient(${angle}deg, #ff006a, #00ffdd)`;
-//     // document.body.style.background = `linear-gradient(${angle}deg, #e4712e, #1490e2)`;
-// }
+function updateBackground() {
+    // document.body.style.background = `linear-gradient(${angle}deg, #ff006a, #00ffdd)`;
+    // document.body.style.background = `linear-gradient(${angle}deg, #e4712e, #1490e2)`;
+}
 
-// function launchBall() {
-//     posX += speedX;
-//     posY += speedY;
+function launchBall() {
+    posX += speedX;
+    posY += speedY;
 
-//     const windowWidth = window.innerWidth;
-//     const windowHeight = window.innerHeight;
-//     const ballWidth = ball.offsetWidth;
-//     const ballHeight = ball.offsetHeight;
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+    const ballWidth = ball.offsetWidth;
+    const ballHeight = ball.offsetHeight;
 
-//     if (posX <= 0) {
-//         speedX *= -1;
-//         angle = 90;
-//     }
+    if (posX <= 0) {
+        speedX *= -1;
+        angle = 90;
+    }
 
-//     if (posX + ballWidth >= windowWidth) {
-//         speedX *= -1;
-//         angle = 270;
-//     }
+    if (posX + ballWidth >= windowWidth) {
+        speedX *= -1;
+        angle = 270;
+    }
 
-//     if (posY <= 0) {
-//         speedY *= -1;
-//         angle = 180;
-//     }
+    if (posY <= 0) {
+        speedY *= -1;
+        angle = 180;
+    }
 
-//     if (posY + ballHeight >= windowHeight) {
-//         speedY *= -1;
-//         angle = 0;
-//     }
+    if (posY + ballHeight >= windowHeight) {
+        speedY *= -1;
+        angle = 0;
+    }
 
-//     updateBackground(angle);
-//     ball.style.left = posX + 'px';
-//     ball.style.top = posY + 'px';
+    updateBackground(angle);
+    ball.style.left = posX + 'px';
+    ball.style.top = posY + 'px';
 
-// }
+}
 
 setInterval(launchBall, 3);
 
 
-// Function to close alert messages
+// script for closing the message alert
 
 function closeAlert(divMsg) {
-var alert = divMsg.parentElement; // Get the parent element of the alert
-alert.style.animation = 'slideOut 0.5s forwards'; // Add slide out animation
-alert.addEventListener('animationend', function() { // After the animation ends
-    alert.remove(); Remove the alert from the DOM
+var alert = divMsg.parentElement;
+alert.style.animation = 'slideOut 0.5s forwards';
+alert.addEventListener('animationend', function() {
+    alert.remove();
 });
 }
-const divMsg = document.getElementById('div-message'); // Get the alert div
+const divMsg = document.getElementById('div-message');
 setTimeout(function() {
-closeAlert(divMsg); // Close the alert after 4 seconds
-}, 4000); // Delay of 4 seconds before closing the alert
+closeAlert(divMsg);
+}, 4000);
 
 
-// Modal for Local Match Game
+// script for the game match
 
 document.addEventListener('DOMContentLoaded', function() {
     var pongScript;
@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Real-time Stats Updates for Dashboard popovers, match history modals
+// script to update stats in real time in the dashboard 
 
 let url = `wss://${window.location.host}/ws/stats/`
 var socket = new WebSocket(url);
@@ -181,7 +181,7 @@ console.log("Error occurred stats");
 };
 
 
-// Reset Forms After Modal Closes
+// script to reset the forms of the modals after closing
 
 document.addEventListener('DOMContentLoaded', function() {
 var signUpModal = document.getElementById('signupModal');
@@ -200,7 +200,7 @@ localMatchModal.addEventListener('hidden.bs.modal', function (e) {
 });
 
 
-// Enable Popovers
+// script to launch the popovers
 
 document.addEventListener("DOMContentLoaded", function(){
 var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));

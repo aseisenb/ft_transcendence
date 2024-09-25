@@ -1,27 +1,22 @@
 function runsocket(){
-    // Set up the WebSocket connection URL using the current host
     let url = `wss://${window.location.host}/ws/socket-pong-local/`
     const chatSocket = new WebSocket(url);
 
-    // Get the opponent's name from the input field
     opponent = document.getElementById('local_player2_name')
-    let running = true  // Controls whether the game is still running
+    let running = true
     let data = null
     let latestData = null;
-
-    // Set an interval to clear the latest data every 1000 milliseconds
     let interval = setInterval(() => {
+        // console.log(latestData);
         latestData = null;
     }, 1000); 
 
-    // Handle incoming WebSocket messages
     chatSocket.onmessage = function(e){
-        data = JSON.parse(e.data)   // Parse incoming message as JSON
+        data = JSON.parse(e.data)
         if (data.type == 'connection_established')
-            console.log(data);      // Log the connection established message
+            console.log(data);
         else if (data.type == 'update received')
         {
-            // Update the game state with data received from the server
             latestData = data.data
             paddle_speed = data.data.paddle_speed
             paddle_width = parseInt(data.data.paddle_width)
@@ -40,64 +35,56 @@ function runsocket(){
             ball_x_normalspeed = parseFloat(data.data.ball_x_normalspeed)
             player1 = data.data.player1
             player2 = opponent.value
-            // Check if the game has finished
             if (data.data.has_finished === true)
                 running = false
         }
     }
 
-    // Set up game parameters and canvas dimensions
+
     WIDTH = 600
     HEIGHT = 600
     let delay = 30
 
-    // Paddle and ball attributes
     let paddle_speed = 5
+
     let paddle_width = 10
     let paddle_height = 100
 
-    // Player 1 paddle position
     let p1_x_pos = 10
     let p1_y_pos = HEIGHT / 2 - paddle_height / 2
 
-    // Player 2 paddle position
+
     let p2_x_pos = WIDTH - paddle_width - 10
     let p2_y_pos = HEIGHT / 2 - paddle_height / 2
 
-    // Player scores
     let p1_score = 0
     let p2_score = 0
 
-    // Paddle movement flags for both players
     let p1_up = false
     let p1_down = false
     let p2_up = false
     let p2_down = false
 
-    // Ball attributes and initial position
     let ball_x_pos = WIDTH / 2
     let ball_y_pos = HEIGHT / 2
     let ball_width = 8
     let ball_x_velocity = -1
     let ball_y_velocity = 0
     let ball_x_normalspeed = 1
-
-    // Player names
     let player1 = ""
     let player2 = ""
 
-    // Get the canvas element and its 2D context for drawing
     const canvas = document.getElementById('CanvasLocal');
 
-    // Modal handling: when the modal closes, clean up the game
+    
     var canvasModal = document.getElementById('localMatchModal');
     let update = null
     canvasModal.addEventListener('hidden.bs.modal', function () {
         console.log("Goodbye!")
-        chatSocket.close();  // Close WebSocket connection
-        clearInterval(interval);  // Stop the interval
-        clearInterval(update);  // Stop the update loop
-        running = null;  // Mark the game as not running
+        chatSocket.close()
+        clearInterval(interval)
+        clearInterval(update)
+        running = null
     });
 
     function getCookie(name) {

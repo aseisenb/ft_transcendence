@@ -1,3 +1,6 @@
+// This function sets up a WebSocket connection to receive real-time updates 
+// on the users list. When a new user is added, it creates a new user element 
+// in the UI and updates the user list accordingly.
 function runsocketUsersUpdate() {
 
     let url = `wss://${window.location.host}/ws/userslist_update/`

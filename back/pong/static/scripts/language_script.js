@@ -1,4 +1,5 @@
-/* Script for translations.  It uses WebSocket communication to synchronize language settings in real-time */
+/*Script for translations.  It uses WebSocket communication to synchronize language settings in real-time*/
+
 var translations = {
     "english": {
         "welcome": "Welcome",
@@ -127,7 +128,7 @@ var translations = {
 
 
 function applyTranslation(language) {
-    // Check if a language was provided
+
     if (!language) {
         // If no language is provided, find the currently active language button
         var activeLanguage = document.querySelector('.chooseLanguage.active');
@@ -136,11 +137,9 @@ function applyTranslation(language) {
     }
     // Select all elements that need to be translated (elements with data-translate attribute)
     var elements = document.querySelectorAll('[data-translate]');
-    // Iterate over each element that needs translation
     elements.forEach(function(element) {
         // Get the translation for the current element based on the selected language
         var translation = translations[language][element.getAttribute('data-translate')];
-        
         // If a translation is found for the element
         if (translation) {
             // If the element has text content, update it with the translation
@@ -155,7 +154,6 @@ function applyTranslation(language) {
                 element.title = translation;
             }
         }
-        // Log to the console that the translation has been applied
         console.log("traslation applied applied");
     });
     // Find the currently active language button
@@ -172,11 +170,9 @@ function applyTranslation(language) {
     }
 }
 
-/* This function manages WebSocket communication to synchronize 
-** language changes in real-time between users or sessions 
-*/
+/* This function manages WebSocket communication to synchronize language changes in real-time between users or sessions */
 function runSocketLanguage() {
-    /*1. Creates a WebSocket connection to the server, allowing communication for language updates */
+    /*1. Creates a WebSocket connection to the server, allowing bidirectional communication for language updates */
     let url = `wss://${window.location.host}/ws/language/`
     const languageSock = new WebSocket(url);
     
@@ -187,26 +183,28 @@ function runSocketLanguage() {
     button.addEventListener('click', function() {
         var language = this.textContent.trim().toLowerCase(); // extracts the text content of the clicked button in the correct format 
         applyTranslation(language); // immediately updates the page with the correct language after translation
+        // this tells the server that the user has changed the language setting and sends the selected language to the server
         var message = {
             action: 'set_language',
             language: language
         };
-        languageSock.send(JSON.stringify(message)); // this tells the server that the user has changed the language setting
+        languageSock.send(JSON.stringify(message));
         });
     });
+
     /* 3. Handling WebSocket Events 
     ** Setting up a listener that runs a specific set of instructions when the WebSocket connection to the server is successfully opened.
     ** ie "once I can talk to the server, do the following."
     ** Inside this function, request to the server is being sent to get the current language setting as soon as the connection is ready.
     ** It ensures that you only attempt to communicate with the server after the connection has been established and prevents errors.
     */
-
     languageSock.onopen = function() {
         var message = {
             action: 'get_language'
         };
         languageSock.send(JSON.stringify(message));
     };
+
     /* 
     ** "whenever I get a message from the server, do the following..."
     ** --> check if its the language, if yes retrieve the language property from the message object.

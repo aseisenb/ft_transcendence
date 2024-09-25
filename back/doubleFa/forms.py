@@ -4,7 +4,6 @@
 from django import forms
 from .models import Code
 
-# Defines the CodeForm class that inherits from forms.ModelForm
 class CodeForm(forms.ModelForm):
 	# Defines a CharField(text input field) for the verification code input
 	number = forms.CharField(label='code', help_text='Enter email verification code')

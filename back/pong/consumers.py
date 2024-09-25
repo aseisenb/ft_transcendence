@@ -11,7 +11,7 @@ import time
 from .models import Match, Friend, UserProfile
 
 
-# ************************* WS For Language ******************************
+# ************************* WS FOR THE LANGUEGE ******************************
 class LanguageConsumer(AsyncWebsocketConsumer):
     async def connect(self):
         self.user = self.scope['user']
@@ -45,7 +45,7 @@ class LanguageConsumer(AsyncWebsocketConsumer):
             language = data['language']
             await self.set_language(language)
 
-# ************************* WS POUR LES STATS DES JOUEURS ****************************
+# ************************* WS FOR PLAYER STATUS ****************************
 
 class StatsConsumer(AsyncWebsocketConsumer):
     instances = {}
@@ -71,13 +71,13 @@ class StatsConsumer(AsyncWebsocketConsumer):
         for consumer in cls.instances.values():
             await consumer.send_stats(stats)
 
-games_online = [] # Création de listes vides
+games_online = []
 games_local = []
 games_tournament_local = []
 games_tournament_online = []
 
 
-# ************************* CLASSE GAME DE BASE ****************************
+# ************************* BASE GAME CLASS ****************************
 
 class Game():
     def __init__(self, maxscore, game_type):
@@ -239,7 +239,7 @@ class Game():
             self.p2_down = False
 
 
-# ************************* CLASSE PLAYER DE BASE ****************************
+# ************************* CLASSE PLAYER ****************************
 
 class Player:
     def __init__(self, name):
@@ -258,7 +258,7 @@ class Player:
 
 
 
-# ************************* Basic Pong Logic ****************************
+# ************************* LOGIC OF BASE PONG ****************************
 
 class BasePongConsumer(AsyncWebsocketConsumer):
     def __init__(self, *args, **kwargs):
@@ -271,7 +271,7 @@ class BasePongConsumer(AsyncWebsocketConsumer):
         await self.setup_game()
         if self.game and self.game.player1 != "" and self.game.player2 != "":
             self.game.start()
-            print("call send status")
+            print("appelle send status")
             await self.send_status_update('is_playing')
         await self.send_connection_message()
 
@@ -280,11 +280,9 @@ class BasePongConsumer(AsyncWebsocketConsumer):
 
     async def disconnect(self, close_code):
         await self.send_status_update('is_online')
-        print("passed through disconnect")
+        print("passe par le disconnect")
 
-    # This function sends a status update message to all connected users
     async def send_status_update(self, status):
-        # Send a message to the group "online_users"
         await self.channel_layer.group_send(
             "online_users",
             {
@@ -293,7 +291,7 @@ class BasePongConsumer(AsyncWebsocketConsumer):
                 'status': status
             }
         )
-        print("send is_playing or offline update from:", self.scope['user'].username)
+        print("send isplaying ou offline update from:", self.scope['user'].username)
 
     async def send_connection_message(self):
         user = self.scope['user']
@@ -344,20 +342,17 @@ class BasePongConsumer(AsyncWebsocketConsumer):
         }))
 
 class FriendStatusConsumer(AsyncWebsocketConsumer):
-    # This function runs when a user connects to the WebSocket
+
     async def connect(self):
-        self.user = self.scope['user'] # Get the user from the WebSocket scope
-        if self.user.is_authenticated: # Check if the user is logged in
-            # Get the user's profile
+        self.user = self.scope['user']
+        if self.user.is_authenticated:
             self.user_profile = await sync_to_async(UserProfile.objects.get)(username=self.user.username)
-            self.user_profile.status = 'is_online' # Set the status to online
-            await sync_to_async(self.user_profile.save)() # Save the user's status
-            # Add this user to the "online_users" group
+            self.user_profile.status = 'is_online'
+            await sync_to_async(self.user_profile.save)()
             await self.channel_layer.group_add(
                 "online_users",
                 self.channel_name
             )
-            # Send an initial status update to the group
             await self.channel_layer.group_send(
                 "online_users",
                 {
@@ -366,26 +361,22 @@ class FriendStatusConsumer(AsyncWebsocketConsumer):
                     'status': 'is_online'
                 }
             )
-            await self.accept() # Accept the WebSocket connection
+            await self.accept()
         else:
-            await self.close() # Close the connection if not authenticated
-        print("user is:", self.user_profile) # Log the user profile
-        print("status is:", self.user_profile.status) # Log the user's status
-
-    # This function runs when a user disconnects from the WebSocket
-    async def disconnect(self, close_code):
-        # Get the user's profile
-        self.user_profile = await sync_to_async(UserProfile.objects.get)(username=self.user.username)
-        self.user_profile.status = 'is_offline' # Set the status to offline
+            await self.close()
         print("user is:", self.user_profile)
         print("status is:", self.user_profile.status)
-        await sync_to_async(self.user_profile.save)() # Save the user's new status
-        # Remove this user from the "online_users" group
+
+    async def disconnect(self, close_code):
+        self.user_profile = await sync_to_async(UserProfile.objects.get)(username=self.user.username)
+        self.user_profile.status = 'is_offline'
+        print("user is:", self.user_profile)
+        print("status is:", self.user_profile.status)
+        await sync_to_async(self.user_profile.save)()
         await self.channel_layer.group_discard(
             "online_users",
             self.channel_name
         )
-        # Send a status update to the group about the user going offline
         await self.channel_layer.group_send(
             "online_users",
             {
@@ -396,25 +387,23 @@ class FriendStatusConsumer(AsyncWebsocketConsumer):
         )
 
     async def receive(self, text_data):
-        print("received in consumer status")
+        print("receive dans le status consumer")
         text_data_json = json.loads(text_data)
         message = text_data_json['message']
         await self.send(text_data=json.dumps({
             'message': message
         }))
 
-    # This function handles the status update messages
     async def status_update(self, event):
-        # Send the status update message to the connected WebSocket client
         await self.send(text_data=json.dumps({
             'type': 'status_update',
             'user_id': event['user_id'],
             'status': event['status']
         }))
-        print("status update event is:", event) # Log the status update event
+        print("status update event is:", event)
 
 
-# ************************* CONSUMER ASYNC FRIENDS REQUESTS ****************************
+# ************************* CONSUMER FRIENDS REQUESTS ****************************
 
 class FriendsRequestsConsumer(AsyncWebsocketConsumer):
     instances = {}

@@ -16,144 +16,105 @@ from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 import logging
 
-# *********************************** HOME ***********************************
-
-# The function home is defined to handle requests to the homepage
 def home(request):
-	context = {} # empty dictionary with key-value pairs used to path it to page.html
-	user = request.user # retrieves the currently logged-in user
-	# if user is loggeg in get the data
+	context = {}
+	user = request.user
 	if (request.user.is_authenticated):
 		context['id'] = user.id
 		context['user'] = user
 		context['username'] = user.username
 		context['avatar'] = user.avatar.url
-		# Get all user profiles except for the currently logged-in user
-		# This helps display a list of other users to connect with
 		context['users'] = UserProfile.objects.all().exclude(username=user.username)
-		# Get the list of friends of the logged-in user
 		context['friends'] = friends_list(user)
-		# Get the match statistics for the logged-in user
 		context['stats'] = match_stats(user)
 	return render(request, 'page.html', context)
 
 
 # *********************************** LOGIN ***********************************
 
+# Utilisation des fonctions is_valide(), authenticate() avec "is not None"
+# fonctions et outils de Python/Django
 def sign_in(request):
-	# 1. Check if the request method is POST
 	if request.method == 'POST':
-		# 2. Create a LoginForm instance with the data from the submitted form
 		loginform = LoginForm(request.POST)
-		# 3. Check if the form data is valid
+
 		if loginform.is_valid():
-			# 4. Authenticate the user using the provided username and password
 			user=authenticate(
 				username=loginform.cleaned_data['username'],
 				password=loginform.cleaned_data['password']
 			)
-			# 5. Check if the user was found
 			if user is not None:
 				# login(request, user)
-				# 6. Store the user's ID in the session for future use
 				request.session['id'] = user.id
-				# 7. Redirect to the verification page
 				return redirect('verify-view')
 				# messages.success(request, 'You are now logged in!')
 			else:
-				# 8. Show an error message if the username or password is invalid
 				messages.error(request, 'Invalid username or password')
 	else:
-		# 9. If the request is not a POST (e.g., a GET request), create an empty LoginForm
 		loginform=LoginForm()
-	# 10. Redirect to the home page if the request method was not POST
 	return redirect('home')
 
-
 def register(request):
-	# 1. Check if the request method is POST (which indicates that the form has been submitted)
 	if request.method == 'POST':
-		# 2. Create a form instance with the submitted data
 		registerform = RegisterForm(request.POST)
-		# 3. Check if the form data is valid
 		if registerform.is_valid():
-			# 4. Extract the username from the cleaned data
 			username=registerform.cleaned_data['username']
-			# 5. Check if the username already exists in the database
 			if UserProfile.objects.filter(username=username).exists():
-				# 6. Show an error message if the username is taken
 				messages.error(request, 'This username is already used!')
-				# 7. Redirect to home page
 				return redirect('home')
-			# 8. Extract the password from the cleaned data
 			mdp=registerform.cleaned_data['password']
-			# 9. Extract the email from the cleaned data
 			email=registerform.cleaned_data['email']
-			# 10. Check if the email is already in use
 			if UserProfile.objects.filter(email=email).exists():
-				# 11. Show an error message if the email is taken
 				messages.error(request, 'This email is already in use...')
 				return redirect('home')
-			
-			# 12. Create a new user with the provided username, password, and email
 			new_user = UserProfile.objects.create_user(username=username, password=mdp, email=email)
 			# return redirect('verify-view')
-			# 13. Log the new user in automatically (optional step)
 			login(request, new_user)
-			# 14. Show a success message after account creation
 			messages.success(request, 'Account created successfully!')
 			return redirect('home')
 		else:
-			# If the form is not valid, show an error message
 			messages.error(request, 'Invalid form data')
 	else:
-		# If the request method is not POST, create an empty form
 		registerform = RegisterForm()
 	return redirect('home')
 
-
+@login_required
 def update_profile(request):
     if request.method == 'GET':
-        return JsonResponse({'status': 'error', 'message': 'GET method not allowed'}) # Block GET requests, only allow POST for updates
-	# Get the current user and their existing username
+        return JsonResponse({'status': 'error', 'message': 'GET method not allowed'})
+
     user = request.user
     old_username = user.username
-    new_username = request.POST.get('username') # Get the new username and profile picture from the form
+    new_username = request.POST.get('username')
     new_profile_picture = request.FILES.get('profile_picture')
-	# Check if the new username is provided and valid (not empty or whitespace)
+
     if new_username and not new_username.isspace():
-		# Make sure the username isn't already taken by another user
         if UserProfile.objects.filter(username=new_username).exists() and new_username != old_username:
             return JsonResponse({'status': 'error', 'message': 'Username is already taken'})
-        user.username = new_username # Update the username
+        user.username = new_username
 
-	# If a new profile picture is provided, validate and update it
     if new_profile_picture:
         validate = FileExtensionValidator(allowed_extensions=['jpg', 'jpeg', 'png'])
         try:
-            validate(new_profile_picture) # Validate that the picture has the correct file type
+            validate(new_profile_picture)
         except ValidationError as e:
-            return JsonResponse({'status': 'error', 'message': 'Invalid file type, only jpg, jpeg and png are allowed'}) # Return an error if the file type is invalid
+            return JsonResponse({'status': 'error', 'message': 'Invalid file type, only jpg, jpeg and png are allowed'})
         if user.avatar:
-            user.avatar.delete(save=False) # If the user already has a profile picture, delete it
-        new_profile_picture.name = user.username # Rename the new picture to match the username
-        user.avatar = new_profile_picture # Update the user's avatar with the new picture
+            user.avatar.delete(save=False)
+        new_profile_picture.name = user.username
+        user.avatar = new_profile_picture
 
-    user.save() # Save the updated user information
-	# Return a success message along with the new avatar's URL
+    user.save()
     return JsonResponse({'status': 'success', 'message': 'Profile updated successfully', 'avatar_url': user.avatar.url})
 
-# This is a decorator that ensures the user must be logged in to access this view
 @login_required
 def logout_view(request):
-	logout(request) #logout from the accout
+	logout(request)
 	messages.success(request, 'You are logged out!')
 	return redirect('home')
 
-# Get an image from a given URL and return the image data
-# A GET request is a way of asking a server to send back information
 def save_image(image_url):
-    response = requests.get(image_url) # using of a requests library to send a get request to the specified image_url
+    response = requests.get(image_url)
     if response.status_code == 200:
         return ContentFile(response.content)
     else:
@@ -172,7 +133,7 @@ def auth(request):
 	# 3. Fetches the SECRET (the application's client secret) from .env
 	secret = os.environ.get('SECRET')
 	# 4. This is the URL where the app will send a request to exchange the authorization code for an access token
-	token_url = 'http://api.intra.42.fr/oauth/token'
+	token_url = 'https://api.intra.42.fr/oauth/token'
 	# 5. This is a data for token request that contains all the necessary info required by the OAuth provider to authenticate an app
 	data = {
 		'grant_type': 'authorization_code',
@@ -184,12 +145,14 @@ def auth(request):
 	# 6. This sends a POST request to the token endpoint to exchange the authorization code for an access token.
 	# POST method is used in APIs to submit data to be processed
 	response = requests.post(token_url, data=data)
+	print(response.content)
 	if (response.status_code != 200):
 		return HttpResponse('<h1>Failed to get access token</h1>')
 	# 7. This extracts the Access Token which is required to make authenticated requests to the OAuth provider's API
 	# The method response.json() is called to convert the JSON response into a Python dictionary. 
 	# The raw response is in JSON format, and it needed to be parsed.
 	access_token = response.json()['access_token']
+	print("ACCESS TOKEN : ", 'Bearer ' + access_token)
 	# 8. Get user information
 	# GET method, which is used for retrieving data from a server. It's asking the API to send back info about the user associated with the access token
 	# Bearer token grants access to resources
@@ -213,14 +176,11 @@ def auth(request):
 				user.avatar.delete()
 			picture.name = user.username
 			user.avatar.save('intra_img.jpg', picture, save=True)
-	# 13. This logs the user into the Django session
 	login(request, user)
-	# 14, Display a success message to the user
 	messages.success(request, 'You are now logged in!')
-	# 15. This line redirects the user to a home page
 	return redirect('home')
 
-# *********************************** MATCH ***********************************
+# *********************************** MATCHES ***********************************
 
 def match_history(user):
 	user = user.username
